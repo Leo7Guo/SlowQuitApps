@@ -65,3 +65,8 @@
 "Language changed" = "Language changed";
 "The new language will take effect after SlowQuitApps restarts." = "The new language will take effect after SlowQuitApps restarts.";
 "Relaunch Now" = "Relaunch Now";
+
+/* Menu bar icon visibility */
+"Hide Menu Bar Icon" = "Hide Menu Bar Icon";
+"Show menu bar icon" = "Show menu bar icon";
+"If the icon is hidden, relaunch SlowQuitApps to reopen this window." = "If the icon is hidden, relaunch SlowQuitApps to reopen this window.";

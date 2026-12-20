@@ -52,12 +52,23 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     _overlayView = [[SQAOverlayWindowController alloc] init];
 
-    [self buildStatusItem];
-
-    // Allow opening the Settings window directly via the command line:
-    //   SlowQuitApps --preferences
+    // Command line entry points:
+    //   SlowQuitApps --preferences   open the Settings window
+    //   SlowQuitApps --login-launch  set by the login-item helper: start silently
     NSArray *arguments = [[NSProcessInfo processInfo] arguments];
-    if ([arguments containsObject:@"--preferences"]) {
+    BOOL loginLaunch = [arguments containsObject:@"--login-launch"];
+
+    if (![SQAPreferences statusItemHidden]) {
+        [self buildStatusItem];
+        // Render the icon right away; the Accessibility prompt below runs a
+        // modal alert that would otherwise delay the first icon update.
+        [self updateStatusItem];
+    }
+
+    // A manual launch must always surface the Settings window when the menu
+    // bar icon is hidden, otherwise there is no way back into the app.
+    if ([arguments containsObject:@"--preferences"] ||
+        (!loginLaunch && [SQAPreferences statusItemHidden])) {
         [self openPreferences:nil];
     }
 
@@ -143,6 +154,10 @@
     _permissionItem.target = self;
     [menu addItem:_permissionItem];
 
+    NSMenuItem *hideIconItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Hide Menu Bar Icon", @"") action:@selector(hideMenuBarIcon:) keyEquivalent:@""];
+    hideIconItem.target = self;
+    [menu addItem:hideIconItem];
+
     [menu addItem:[NSMenuItem separatorItem]];
 
     NSMenuItem *quitItem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Quit SlowQuitApps", @"") action:@selector(quitApplication:) keyEquivalent:@"q"];
@@ -209,6 +224,17 @@
     [SQAPreferences setPaused:![SQAPreferences paused]];
 }
 
+- (void)hideMenuBarIcon:(id)sender {
+    // Wait until the status item menu has finished tracking before hiding the
+    // icon and surfacing the Settings window.
+    [self performSelector:@selector(hideMenuBarIconAfterMenuCloses) withObject:nil afterDelay:0.0];
+}
+
+- (void)hideMenuBarIconAfterMenuCloses {
+    [SQAPreferences setStatusItemHidden:YES];
+    [self openPreferences:nil];
+}
+
 - (void)openPreferences:(id)sender {
     if (!_preferencesController) {
         _preferencesController = [[SQAPreferencesWindowController alloc] init];
@@ -237,6 +263,15 @@
 - (void)preferencesDidChange:(NSNotification *)notification {
     if (_sessionActive) {
         [self cancelHoldSession];
+    }
+    BOOL iconHidden = [SQAPreferences statusItemHidden];
+    if (iconHidden && _statusItem) {
+        [[NSStatusBar systemStatusBar] removeStatusItem:_statusItem];
+        _statusItem = nil;
+        _toggleItem = nil;
+        _permissionItem = nil;
+    } else if (!iconHidden && !_statusItem) {
+        [self buildStatusItem];
     }
     if (AXIsProcessTrusted() && !_eventTapPort) {
         [self stopPermissionTimer];

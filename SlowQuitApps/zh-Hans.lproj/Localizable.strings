@@ -76,3 +76,10 @@
 "Language changed" = "语言已更改";
 "The new language will take effect after SlowQuitApps restarts." = "新语言将在 SlowQuitApps 重启后生效。";
 "Relaunch Now" = "立即重启";
+
+/* Menu bar icon visibility */
+"Hide Menu Bar Icon" = "隐藏菜单栏图标";
+"Show menu bar icon" = "显示菜单栏图标";
+"If the icon is hidden, relaunch SlowQuitApps to reopen this window." = "图标隐藏后，重新打开 SlowQuitApps 即可回到本窗口。";
+
+"All changes take effect immediately." = "所有更改立即生效。";

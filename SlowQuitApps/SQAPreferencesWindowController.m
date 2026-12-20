@@ -500,8 +500,20 @@ static NSTableCellView *SQAMakeAppCell(NSTableView *tableView, BOOL withIcon) {
                                     size:11
                                    color:NSColor.secondaryLabelColor]];
 
+    NSButton *showIconCheckbox = [NSButton checkboxWithTitle:NSLocalizedString(@"Show menu bar icon", @"Checkbox")
+                                                      target:self
+                                                      action:@selector(showIconCheckboxChanged:)];
+    showIconCheckbox.frame = NSMakeRect(24, 130, 300, 22);
+    showIconCheckbox.state = [SQAPreferences statusItemHidden] ? NSControlStateValueOff : NSControlStateValueOn;
+    [view addSubview:showIconCheckbox];
+
+    [view addSubview:[self labelWithText:NSLocalizedString(@"If the icon is hidden, relaunch SlowQuitApps to reopen this window.", @"Hint")
+                                   frame:NSMakeRect(24, 108, 520, 18)
+                                    size:11
+                                   color:NSColor.secondaryLabelColor]];
+
     _permissionLabel = [self labelWithText:NSLocalizedString(@"Accessibility Permission: Checking…", @"Label")
-                                     frame:NSMakeRect(24, 118, 300, 20)
+                                     frame:NSMakeRect(24, 74, 300, 20)
                                       size:13
                                      color:NSColor.labelColor];
     [view addSubview:_permissionLabel];
@@ -510,10 +522,10 @@ static NSTableCellView *SQAMakeAppCell(NSTableView *tableView, BOOL withIcon) {
                                                     target:self
                                                     action:@selector(openAccessibilitySettings:)];
     permissionButton.bezelStyle = NSBezelStyleRounded;
-    permissionButton.frame = NSMakeRect(332, 112, 180, 30);
+    permissionButton.frame = NSMakeRect(332, 68, 180, 30);
     [view addSubview:permissionButton];
 
-    NSBox *separator2 = [[NSBox alloc] initWithFrame:NSMakeRect(24, 90, 520, 1)];
+    NSBox *separator2 = [[NSBox alloc] initWithFrame:NSMakeRect(24, 46, 520, 1)];
     separator2.boxType = NSBoxSeparator;
     [view addSubview:separator2];
 
@@ -521,11 +533,18 @@ static NSTableCellView *SQAMakeAppCell(NSTableView *tableView, BOOL withIcon) {
                                                target:self
                                                action:@selector(resetDefaults:)];
     resetButton.bezelStyle = NSBezelStyleRounded;
-    resetButton.frame = NSMakeRect(24, 42, 140, 30);
+    resetButton.frame = NSMakeRect(24, 8, 140, 30);
     [view addSubview:resetButton];
 
-    [view addSubview:[self labelWithText:NSLocalizedString(@"All changes take effect immediately; no restart required.", @"Hint")
-                                   frame:NSMakeRect(24, 4, 420, 18)
+    NSButton *quitButton = [NSButton buttonWithTitle:NSLocalizedString(@"Quit SlowQuitApps", @"Button")
+                                              target:self
+                                              action:@selector(quitApplicationFromSettings:)];
+    quitButton.bezelStyle = NSBezelStyleRounded;
+    quitButton.frame = NSMakeRect(372, 8, 140, 30);
+    [view addSubview:quitButton];
+
+    [view addSubview:[self labelWithText:NSLocalizedString(@"All changes take effect immediately.", @"Hint")
+                                   frame:NSMakeRect(180, 14, 180, 18)
                                     size:11
                                    color:NSColor.secondaryLabelColor]];
 
@@ -710,6 +729,14 @@ static NSTableCellView *SQAMakeAppCell(NSTableView *tableView, BOOL withIcon) {
 
 - (void)overlayCheckboxChanged:(NSButton *)sender {
     [SQAPreferences setDisplayOverlay:sender.state == NSControlStateValueOn];
+}
+
+- (void)showIconCheckboxChanged:(NSButton *)sender {
+    [SQAPreferences setStatusItemHidden:sender.state != NSControlStateValueOn];
+}
+
+- (void)quitApplicationFromSettings:(id)sender {
+    [NSApp terminate:sender];
 }
 
 - (void)autostartCheckboxChanged:(NSButton *)sender {

@@ -19,6 +19,9 @@ is configurable from 0.1 to 10 seconds (1 second by default).
 - **Permission status at a glance** — Settings shows whether Accessibility permission is
   granted, with one click to System Settings
 - **Menu bar controls** — pause/resume the delay, open Settings, check permission, quit
+- **Hideable menu bar icon** — hide the icon for a clean menu bar; a manual relaunch
+  always opens Settings so you never lose access (the login-item helper starts the app
+  silently)
 
 ## Requirements
 
@@ -91,9 +94,11 @@ language, which applies on relaunch).
 - **Delay before quitting on ⌘Q** — 0.1 to 10 seconds, default 1 second
 - **Language** — English or 简体中文 (relaunch to apply)
 - **Show progress ring** — toggle the center-screen overlay while holding
+- **Show menu bar icon** — hide the icon for a clean menu bar; if hidden, relaunch
+  SlowQuitApps to reopen this window and re-enable it
 - **Launch at login**
 - **Accessibility Permission** — current status, with a shortcut to System Settings
-- **Restore Defaults…**
+- **Restore Defaults…** / **Quit SlowQuitApps**
 
 ### Apps
 

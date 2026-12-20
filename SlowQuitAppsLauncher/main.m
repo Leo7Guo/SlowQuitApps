@@ -26,6 +26,9 @@
 
     NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
     configuration.activates = NO;
+    // Tell the main app it was started at login, so it never surfaces the
+    // Settings window, even when the menu bar icon is hidden.
+    configuration.arguments = @[@"--login-launch"];
     [[NSWorkspace sharedWorkspace] openApplicationAtURL:path
                                           configuration:configuration
                                       completionHandler:nil];

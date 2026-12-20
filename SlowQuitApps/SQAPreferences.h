@@ -25,6 +25,9 @@ extern const NSInteger SQADelayMaximumMilliseconds;
 + (BOOL)paused;
 + (void)setPaused:(BOOL)paused;
 
++ (BOOL)statusItemHidden;
++ (void)setStatusItemHidden:(BOOL)hidden;
+
 + (BOOL)disableAutostart;
 
 + (nullable NSString *)languageOverride;

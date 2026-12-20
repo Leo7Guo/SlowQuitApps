@@ -9,6 +9,7 @@ static NSString *const SQAWhitelistKey = @"whitelist";
 static NSString *const SQAInvertListKey = @"invertList";
 static NSString *const SQADisplayOverlayKey = @"displayOverlay";
 static NSString *const SQAPausedKey = @"paused";
+static NSString *const SQAStatusItemHiddenKey = @"statusItemHidden";
 static NSString *const SQADisableAutostartKey = @"disableAutostart";
 static NSString *const SQAAppleLanguagesKey = @"AppleLanguages";
 
@@ -138,6 +139,15 @@ static NSString *const SQAAppleLanguagesKey = @"AppleLanguages";
     [self notifyDidChange];
 }
 
++ (BOOL)statusItemHidden {
+    return [[self defaults] boolForKey:SQAStatusItemHiddenKey];
+}
+
++ (void)setStatusItemHidden:(BOOL)hidden {
+    [[self defaults] setBool:hidden forKey:SQAStatusItemHiddenKey];
+    [self notifyDidChange];
+}
+
 + (BOOL)disableAutostart {
     return [[self defaults] boolForKey:SQADisableAutostartKey];
 }
@@ -164,6 +174,7 @@ static NSString *const SQAAppleLanguagesKey = @"AppleLanguages";
     [defaults removeObjectForKey:SQAInvertListKey];
     [defaults removeObjectForKey:SQADisplayOverlayKey];
     [defaults removeObjectForKey:SQAPausedKey];
+    [defaults removeObjectForKey:SQAStatusItemHiddenKey];
     [defaults removeObjectForKey:SQADisableAutostartKey];
     [defaults removeObjectForKey:SQAAppleLanguagesKey];
     [self notifyDidChange];
