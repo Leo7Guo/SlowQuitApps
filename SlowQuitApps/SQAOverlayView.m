@@ -1,6 +1,10 @@
 @import QuartzCore;
 #import "SQAOverlayView.h"
 
+static CGFloat deg2Rad(const CGFloat deg);
+static CGRect smallerCenteredRect(const CGRect rect, const CGFloat pixels);
+static CAShapeLayer *makeTemplate(const CGRect frame);
+
 @interface SQAOverlayView() {
 @private
     CAShapeLayer *bar;
@@ -31,7 +35,7 @@
         outline.fillColor = NSColor.clearColor.CGColor;
         outline.strokeColor = NSColor.controlAccentColor.CGColor;
         outline.lineWidth = 30;
-        outline.lineCap = @"round";
+        outline.lineCap = kCALineCapRound;
         outline.strokeEnd = 0;
         [layer addSublayer:outline];
 
@@ -39,7 +43,7 @@
         bar.fillColor = NSColor.clearColor.CGColor;
         bar.strokeColor = [[NSColor colorWithRed:0.04 green:0.04 blue:0.04 alpha:1] CGColor];
         bar.lineWidth = 27;
-        bar.lineCap = @"round";
+        bar.lineCap = kCALineCapRound;
         bar.strokeEnd = 0;
         [layer addSublayer:bar];
     }
@@ -57,8 +61,7 @@
     CABasicAnimation *strokeAnim = [CABasicAnimation animationWithKeyPath:@"strokeEnd"];
     strokeAnim.fromValue = [NSNumber numberWithFloat:0];
     strokeAnim.toValue = [NSNumber numberWithFloat:1];
-    strokeAnim.duration = self.progressDuration;
-
+    strokeAnim.duration = MAX(self.progressDuration, 0.01);
     strokeAnim.fillMode = kCAFillModeForwards;
     strokeAnim.removedOnCompletion = NO;
 
@@ -67,24 +70,26 @@
 }
 
 - (void)reset {
+    [outline removeAllAnimations];
     [bar removeAllAnimations];
+    outline.strokeEnd = 0;
     bar.strokeEnd = 0;
 }
 
 #pragma mark - Helpers
 
-CGFloat deg2Rad(const CGFloat deg) {
+static CGFloat deg2Rad(const CGFloat deg) {
     return deg * M_PI / 180;
 }
 
-CGRect smallerCenteredRect(const CGRect rect, const CGFloat pixels) {
+static CGRect smallerCenteredRect(const CGRect rect, const CGFloat pixels) {
     return CGRectMake(CGRectGetMinX(rect) + pixels,
                       CGRectGetMinY(rect) + pixels,
                       CGRectGetWidth(rect) - (pixels * 2),
                       CGRectGetHeight(rect) - (pixels * 2));
 }
 
-CAShapeLayer * makeTemplate(const CGRect frame) {
+static CAShapeLayer *makeTemplate(const CGRect frame) {
     CAShapeLayer *layer = [CAShapeLayer layer];
     layer.bounds = frame;
     layer.position = CGPointMake(CGRectGetMidX(frame), CGRectGetMidY(frame));

@@ -1,14 +1,14 @@
-//
-//  main.m
-//  SlowQuitApps
-//
-//  Created by Douglas Teoh on 13/06/14.
-//  Copyright (c) 2014 Douglas Teoh. All rights reserved.
-//
-
 #import <Cocoa/Cocoa.h>
+#import "SQAAppDelegate.h"
 
-int main(int argc, const char * argv[])
-{
-    return NSApplicationMain(argc, argv);
+int main(int argc, const char * argv[]) {
+    (void)argc;
+    (void)argv;
+    @autoreleasepool {
+        NSApplication *application = [NSApplication sharedApplication];
+        SQAAppDelegate *delegate = [[SQAAppDelegate alloc] init];
+        application.delegate = delegate;
+        [application run];
+    }
+    return 0;
 }

@@ -1,6 +1,8 @@
 @import Carbon;
 #import "SQAQResolver.h"
 
+CGKeyCode whatIsQ(void);
+
 @interface SQAQResolver() {
 @private
     CGKeyCode resolvedKeyCode;
@@ -22,12 +24,42 @@
     return resolvedKeyCode;
 }
 
-CGKeyCode whatIsQ() {
-    NSData *rawLayout = (__bridge NSData *)((CFDataRef) TISGetInputSourceProperty(TISCopyCurrentKeyboardInputSource(), kTISPropertyUnicodeKeyLayoutData));
+static CFDataRef CopyKeyboardLayoutData(TISInputSourceRef source) {
+    if (!source) {
+        return NULL;
+    }
+    CFDataRef layoutData = (CFDataRef)TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData);
+    if (layoutData) {
+        CFRetain(layoutData);
+    }
+    return layoutData;
+}
+
+CGKeyCode whatIsQ(void) {
+    TISInputSourceRef source = TISCopyCurrentKeyboardInputSource();
+    CFDataRef layoutData = CopyKeyboardLayoutData(source);
+    if (source) {
+        CFRelease(source);
+    }
+
+    // Some input methods (for example Chinese/Japanese IMEs) do not expose a
+    // unicode keyboard layout. Try the ASCII-capable layout before giving up.
+    if (!layoutData) {
+        TISInputSourceRef asciiSource = TISCopyCurrentASCIICapableKeyboardLayoutInputSource();
+        layoutData = CopyKeyboardLayoutData(asciiSource);
+        if (asciiSource) {
+            CFRelease(asciiSource);
+        }
+    }
+
+    if (!layoutData) {
+        return kVK_ANSI_Q;
+    }
+
+    NSData *rawLayout = (__bridge_transfer NSData *)layoutData;
     UInt32 cmdKeyBitmask = (cmdKey >> 8) & 0xFF;
     UInt32 deadKeyState = 0;
     UniChar str[4] = {0, 0, 0, 0};
-    UniCharCount actualLength = 0;
 
     CGKeyCode candidates[] = {
         kVK_ANSI_Q, // Because most people would use QWERTY, try this first.
@@ -57,25 +89,27 @@ CGKeyCode whatIsQ() {
         kVK_ANSI_Y,
         kVK_ANSI_Z
     };
-    for (int i = 0; i < sizeof(candidates); i++) {
-        CGKeyCode candidate = candidates[i];
+    const size_t candidateCount = sizeof(candidates) / sizeof(candidates[0]);
+
+    for (size_t i = 0; i < candidateCount; i++) {
+        UniCharCount actualLength = 0;
+        deadKeyState = 0;
         OSStatus status = UCKeyTranslate(rawLayout.bytes,
-                                         candidate,
+                                         candidates[i],
                                          kUCKeyActionDown,
                                          cmdKeyBitmask,
                                          LMGetKbdType(),
                                          kUCKeyTranslateNoDeadKeysBit,
                                          &deadKeyState,
-                                         4,
+                                         sizeof(str) / sizeof(str[0]),
                                          &actualLength,
                                          str);
-        if (status == paramErr) {
-            // Maybe we shouldn't do this?
+        if (status != noErr || actualLength == 0) {
             continue;
         }
         NSString *result = [NSString stringWithCharacters:str length:actualLength];
         if ([result isEqualToString:@"q"]) {
-            return candidate;
+            return candidates[i];
         }
     }
 

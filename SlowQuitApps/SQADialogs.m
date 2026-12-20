@@ -1,53 +1,42 @@
+@import Cocoa;
 #import "SQADialogs.h"
-#import "SQAAutostart.h"
 
 @implementation SQADialogs
 
-- (void)askAboutAutoStart {
+- (BOOL)promptToOpenAccessibilitySettings {
     NSAlert *alert = [[NSAlert alloc] init];
     alert.alertStyle = NSAlertStyleInformational;
-    alert.messageText = NSLocalizedString(@"Automatically launch SlowQuitApps on login?", nil);
-    alert.informativeText = NSLocalizedString(@"Would you like to register SlowQuitApps to automatically launch when you login?", nil);
-    [alert addButtonWithTitle:NSLocalizedString(@"Yes", nil)];
-    [alert addButtonWithTitle:NSLocalizedString(@"No", nil)];
-    if ([alert runModal] != NSAlertFirstButtonReturn) {
-        return;
-    }
-
-    if ([self registerLoginItem]) {
-        return;
-    }
-
-    [self informLoginItemRegistrationFailure];
-}
-
-- (void)informLoginItemRegistrationFailure {
-    NSAlert *warning = [[NSAlert alloc] init];
-    warning.alertStyle = NSAlertStyleWarning;
-    warning.messageText = NSLocalizedString(@"Failed to register SlowQuitApps to launch on login", nil);
-    [warning addButtonWithTitle:NSLocalizedString(@"OK", nil)];
-    [warning runModal];
-}
-
-- (BOOL)registerLoginItem {
-    return [SQAAutostart enable];
+    alert.messageText = NSLocalizedString(@"SlowQuitApps needs Accessibility permission", @"");
+    alert.informativeText = NSLocalizedString(@"SlowQuitApps needs to monitor the keyboard and intercept ⌘Q to delay quitting apps.\n\nOpen System Settings → Privacy & Security → Accessibility (named \"Device Control and Data Access\" on macOS 26), find SlowQuitApps in the list, and turn it on. The change takes effect immediately; no restart is needed.\n\nIf SlowQuitApps is already listed but the switch has no effect (a stale record from an earlier install or rebuild), select it and click \"−\" to remove it, then click \"+\" to add the current SlowQuitApps.app again and turn it on.", @"");
+    [alert addButtonWithTitle:NSLocalizedString(@"Open System Settings", @"")];
+    [alert addButtonWithTitle:NSLocalizedString(@"Later", @"")];
+    return [alert runModal] == NSAlertFirstButtonReturn;
 }
 
 - (void)informHotkeyRegistrationFailure {
     NSAlert *alert = [[NSAlert alloc] init];
-    alert.alertStyle = NSAlertStyleCritical;
-    alert.messageText = NSLocalizedString(@"SlowQuitApps cannot register ⌘Q", nil);
-    alert.informativeText = NSLocalizedString(@"Another application has exclusive control of ⌘Q, SlowQuitApps cannot continue. SlowQuitApps will exit.", nil);
-    [alert addButtonWithTitle:NSLocalizedString(@"OK", nil)];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = NSLocalizedString(@"Unable to monitor ⌘Q", @"");
+    alert.informativeText = NSLocalizedString(@"SlowQuitApps could not register a global keyboard monitor. Make sure Accessibility permission is granted, then enable it in Settings and try again.", @"");
+    [alert addButtonWithTitle:NSLocalizedString(@"OK", @"")];
     [alert runModal];
 }
 
-- (void)informAccessibilityRequirement {
+- (void)informAutostartFailure {
     NSAlert *alert = [[NSAlert alloc] init];
-    alert.alertStyle = NSAlertStyleInformational;
-    alert.messageText = NSLocalizedString(@"SlowQuitApps requires permissions to control your computer", nil);
-    alert.informativeText = NSLocalizedString(@"SlowQuitApps needs accessibility permissions to handle ⌘Q.\r\rAfter adding SlowQuitApps to System Preferences -> Security & Privacy -> Privacy -> Accessibility, please restart the app.", nil);
-    [alert addButtonWithTitle:NSLocalizedString(@"OK", nil)];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = NSLocalizedString(@"Unable to change \"Launch at Login\"", @"");
+    alert.informativeText = NSLocalizedString(@"The system rejected the login item registration. Make sure the app is in a stable location (preferably /Applications), then check System Settings → General → Login Items.", @"");
+    [alert addButtonWithTitle:NSLocalizedString(@"OK", @"")];
+    [alert runModal];
+}
+
+- (void)informMissingBundleIdentifierForApplicationName:(NSString *)appName {
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.alertStyle = NSAlertStyleWarning;
+    alert.messageText = NSLocalizedString(@"Unable to add this app", @"");
+    alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"\"%@\" has no valid Bundle ID and cannot be used as a per-app rule.", @""), appName ?: NSLocalizedString(@"Selected app", @"")];
+    [alert addButtonWithTitle:NSLocalizedString(@"OK", @"")];
     [alert runModal];
 }
 

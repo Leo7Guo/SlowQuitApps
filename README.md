@@ -1,179 +1,124 @@
-# Slow Quit Apps
+# SlowQuitApps
 
-[![Release](https://img.shields.io/github/release/dteoh/SlowQuitApps.svg)](https://github.com/dteoh/SlowQuitApps/releases)
-![Release Date](https://img.shields.io/github/release-date/dteoh/SlowQuitApps.svg)
+A macOS menu bar app that puts a moment of thought between you and an accidental `⌘Q`.
 
-![Preview](./img/preview.gif?raw=true "Slow Quit Apps preview")
+Hold `⌘Q` and a progress ring appears in the center of the screen: keep holding until it
+completes and the frontmost app quits; let go at any time and nothing happens. The delay
+is configurable from 0.1 to 10 seconds (1 second by default).
 
-A macOS app that adds a global delay of 1 second to the Cmd-Q shortcut. In
-other words, you have to hold down Cmd-Q for 1 second before an application
-will quit.
+## Features
 
-When the delay is active, an overlay is drawn at the center of the screen.
+- **Delay on ⌘Q** — configurable from 0.1 to 10 seconds (default 1 second)
+- **Progress ring overlay** — shown in the center of the screen with the target app's
+  name while you hold `⌘Q`; release early to cancel
+- **Per-app rules** — either delay *all* apps except a list, or *only* the apps in a list
+  (add running apps, choose from Finder, or drag a `.app` into the list)
+- **Bilingual interface** — English and 简体中文, switchable in Settings (takes effect
+  after relaunch)
+- **Launch at login** — via the bundled login-item helper
+- **Permission status at a glance** — Settings shows whether Accessibility permission is
+  granted, with one click to System Settings
+- **Menu bar controls** — pause/resume the delay, open Settings, check permission, quit
 
-## Why?
+## Requirements
 
-A quick search for 'command q' on Google revealed these insights:
+- macOS 11 (Big Sur) or later
+- Universal binary: Apple Silicon and Intel
+- Building only needs the Command Line Tools (`xcode-select --install`) — no full Xcode
 
-* "have you ever accidentally hit ⌘Q and quit an app"
-* "how to disable command-Q"
-* "Command-Q is the worst keyboard shortcut ever"
-* "ever hit Command-Q instead of Command-W and lost all of your open web pages in Safari?"
+## Installation
 
-... and many more similar sentiments.
+SlowQuitApps is built from source:
 
-Some proposed solutions include:
-
-* remapping Cmd-Q to do something else
-* changing the application quit keyboard short to use another keybinding
-
-This app implements the same approach as Google Chrome's "Warn Before Quitting"
-feature, except it is now available on every app!
-
-## Download & Install
-
-Pre-built binaries can be downloaded from the [releases page](https://github.com/dteoh/SlowQuitApps/releases).
-
-Unzip, drag the app to Applications, and then run it. You can optionally
-choose to automatically start the application on login.
-
-### Homebrew
-
-If you wish to install the application from Homebrew:
-
-```
-$ brew tap dteoh/sqa
-$ brew install --cask slowquitapps
+```bash
+git clone https://github.com/Leo7Guo/SlowQuitApps.git
+cd SlowQuitApps
+./build.sh
+open build/SlowQuitApps.app
 ```
 
-The application will live at `/Applications/SlowQuitApps.app`.
+`build.sh` generates the app icon, compiles both architectures with `xcrun clang`,
+embeds the login-item helper (`SlowQuitAppsLauncher.app`), ad-hoc signs the bundle, and
+verifies the signature and architectures. The result is a signed universal app at
+`build/SlowQuitApps.app`. Move it to `/Applications` if you plan to use *Launch at
+login* (the helper prefers a stable location).
 
-Updating the app:
+### Grant Accessibility permission
 
-```
-$ brew update
-$ brew reinstall --cask slowquitapps
-$ killall SlowQuitApps
-```
+SlowQuitApps needs Accessibility permission to watch for `⌘Q`:
 
-Then relaunch the application.
+1. Open **Settings** → *Accessibility Permission* → **Open System Settings…**
+   (or go to System Settings → Privacy & Security → Accessibility manually)
+2. Find **SlowQuitApps** in the list and turn it on
 
-Or using [brew-cask-upgrade](https://github.com/buo/homebrew-cask-upgrade):
+The change takes effect immediately — no restart needed.
 
-```
-$ brew cu slowquitapps
-```
+> **Tip:** if the switch is already on but has no effect (a stale record from an earlier
+> install or rebuild), remove SlowQuitApps from the list with **−**, re-add the current
+> `SlowQuitApps.app` with **+**, and turn it on again. Re-signing or rebuilding the app
+> always requires re-granting this permission.
 
-Installing the app through Homebrew will add a script called `sqa` accessible
-from the command line. To use this tool, the main app must first be given
-permissions to run.
+![Accessibility permission status](docs/images/permission-status.png)
 
+## Usage
 
-### Post-update Maintenance
+SlowQuitApps lives in the menu bar (the ✋ hand icon):
 
-Unfortunately, after upgrading SQA, you will have to reset accessibility
-permissions for the app. Go to System Preferences -> Security & Privacy ->
-Privacy -> Accessibility. Remove SlowQuitApps from the list, then add it back
-to the list again.
+![Menu bar menu](docs/images/menu-bar.png)
 
-### Compatibility
+- **Hold `⌘Q`** in any target app — a progress ring counts down; release to cancel,
+  keep holding to quit:
 
-The app is currently developed on Mojave and only support for Mojave can be
-provided.
+![Hold ⌘Q to quit](docs/images/quit-overlay.gif)
 
-* Mavericks (10.9) to High Sierra (10.13) support: please download version 0.5.0
-* Mountain Lion (10.8) support: please download version 0.4.0
+- **Pause delay / Resume delay** — temporarily disable or re-enable interception
+- **Settings…** — or launch the app with `--preferences` to open the Settings window
+  directly:
 
-## Customization
+  ```bash
+  open -a SlowQuitApps --args --preferences
+  ```
 
-You must exit and relaunch SlowQuitApps after making customizations.
+All changes in Settings take effect immediately; no restart required (except the
+language, which applies on relaunch).
 
-To exit the app:
+## Configuration
 
-```
-$ killall SlowQuitApps
-```
+### General
 
-All of the following tasks can be done more conveniently using the `sqa`
-script. This script is automatically available from the command line when the
-app is installed through Homebrew.
+![General settings](docs/images/settings-general.png)
 
-### Changing default delay
+- **Delay before quitting on ⌘Q** — 0.1 to 10 seconds, default 1 second
+- **Language** — English or 简体中文 (relaunch to apply)
+- **Show progress ring** — toggle the center-screen overlay while holding
+- **Launch at login**
+- **Accessibility Permission** — current status, with a shortcut to System Settings
+- **Restore Defaults…**
 
-The currently set delay can be reviewed with:
+### Apps
 
-    $ defaults read com.dteoh.SlowQuitApps
+![Apps settings](docs/images/settings-apps.png)
 
-To change the delay to 5 seconds for example, open up Terminal app and
-run the following command:
+- **Delay all apps, except those in the list below** — blacklist mode
+- **Delay only apps in the list below** — whitelist mode
 
-    $ defaults write com.dteoh.SlowQuitApps delay -int 5000
+When the list is empty: blacklist mode delays every app; whitelist mode delays none.
+Finder and SlowQuitApps itself are never delayed. You can also drag a `.app` directly
+into the list.
 
-The delay is specified in milliseconds.
+## How it works
 
-### Whitelisting applications
+SlowQuitApps installs a global event tap that intercepts `⌘Q` key presses. While you
+hold the keys it shows the progress ring and swallows the events; the quit only goes
+through when the hold outlasts the configured delay. Compared with the original
+project, the event monitoring and hold handling were rewritten to fix timeouts that
+stopped working and occasional quits of the wrong app.
 
-Whitelisted apps will be sent the Cmd-Q keypress directly.
+## Credits & license
 
-To whitelist an app, start by locating its bundle ID. For example, to whitelist
-the "Notes" application:
+SlowQuitApps is based on [dteoh/SlowQuitApps](https://github.com/dteoh/SlowQuitApps).
+This fork adds a fully localized GUI (English / 简体中文) with an in-app language
+switcher, per-app interception lists, a bundled Settings window, and build-script
+improvements.
 
-    $ osascript -e 'id of app "Notes"'
-    com.apple.Notes
-    $ defaults write com.dteoh.SlowQuitApps whitelist -array-add com.apple.Notes
-
-To reset the whitelist:
-
-    $ defaults delete com.dteoh.SlowQuitApps whitelist
-
-To check whitelisted apps:
-
-    $ defaults read com.dteoh.SlowQuitApps whitelist
-
-#### Blacklist mode
-
-The whitelist can be used to only allow SlowQuitApps to handle Cmd-Q for those
-selected applications. To switch on this mode:
-
-    $ defaults write com.dteoh.SlowQuitApps invertList -bool YES
-
-In this mode, non-whitelisted apps will be sent the Cmd-Q keypress directly.
-
-To switch off this mode:
-
-    $ defaults delete com.dteoh.SlowQuitApps invertList
-
-### Hide overlay
-
-By default, an overlay with an indicator of the time remaining until the app gets closed appears. To hide this overlay, run the following command:
-
-    $ defaults write com.dteoh.SlowQuitApps displayOverlay -bool NO
-
-## License
-
-```
-SlowQuitApps
-
-Copyright (C) 2020 Douglas Teoh
-
-This program is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along
-with this program; if not, write to the Free Software Foundation, Inc.,
-51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
-```
-
-### App Icon
-
-The app icon is a contribution courtesy of [@fancyme][1] ([#35][2]).
-
-[1]: https://github.com/fancyme
-[2]: https://github.com/dteoh/SlowQuitApps/issues/35
+Licensed under the [GNU GPL v2](LICENSE).

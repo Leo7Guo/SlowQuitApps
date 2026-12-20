@@ -1,0 +1,78 @@
+/* Menu items */
+"Pause delay" = "暂停延迟拦截";
+"Resume delay" = "恢复延迟拦截";
+"Settings…" = "设置…";
+"Accessibility Permission…" = "辅助功能权限…";
+"Quit SlowQuitApps" = "退出 SlowQuitApps";
+"Accessibility Permission: Authorized" = "辅助功能权限：已授权";
+"Accessibility Permission: Not Authorized…" = "辅助功能权限：未授权…";
+"Accessibility Permission: Not Authorized" = "辅助功能权限：未授权";
+"Accessibility Permission: Checking…" = "辅助功能权限：检测中…";
+
+/* Status item tooltips */
+"SlowQuitApps: Accessibility permission required" = "SlowQuitApps：需要辅助功能权限";
+"SlowQuitApps: delay paused" = "SlowQuitApps：已暂停延迟拦截";
+"SlowQuitApps: keyboard monitor not ready" = "SlowQuitApps：键盘监听未就绪";
+"SlowQuitApps: hold ⌘Q to delay quitting" = "SlowQuitApps：按住 ⌘Q 延迟退出";
+
+/* Accessibility dialog */
+"SlowQuitApps needs Accessibility permission" = "SlowQuitApps 需要“辅助功能”权限";
+"SlowQuitApps needs to monitor the keyboard and intercept ⌘Q to delay quitting apps.\n\nOpen System Settings → Privacy & Security → Accessibility (named \"Device Control and Data Access\" on macOS 26), find SlowQuitApps in the list, and turn it on. The change takes effect immediately; no restart is needed.\n\nIf SlowQuitApps is already listed but the switch has no effect (a stale record from an earlier install or rebuild), select it and click \"−\" to remove it, then click \"+\" to add the current SlowQuitApps.app again and turn it on." = "SlowQuitApps 需要监听键盘并拦截 ⌘Q 才能延迟退出应用。\n\n请打开“系统设置 → 隐私与安全性 → 设备控制和数据访问”（macOS 11–15 中名为“辅助功能”），在列表里找到 SlowQuitApps 并打开开关，授权后会自动生效，无需重启应用。\n\n如果列表里已有 SlowQuitApps 但打开开关不起作用（之前安装或重新编译留下的旧记录），请先选中它并点“−”删除，再点“+”重新添加当前这份 SlowQuitApps.app，然后打开开关。";
+"Open System Settings" = "打开系统设置";
+"Open System Settings…" = "打开系统设置…";
+"Later" = "稍后";
+
+/* Alerts */
+"Unable to monitor ⌘Q" = "无法监听 ⌘Q";
+"SlowQuitApps could not register a global keyboard monitor. Make sure Accessibility permission is granted, then enable it in Settings and try again." = "SlowQuitApps 未能注册全局键盘监听。请确认已授予“辅助功能”权限，并在设置中选择启用后重试。";
+"Unable to change \"Launch at Login\"" = "无法修改“登录时自动启动”";
+"The system rejected the login item registration. Make sure the app is in a stable location (preferably /Applications), then check System Settings → General → Login Items." = "系统拒绝了登录项注册请求。请确认应用位于固定位置（建议放入 /Applications），并检查“系统设置 → 通用 → 登录项”。";
+"Unable to add this app" = "无法添加该应用";
+"\"%@\" has no valid Bundle ID and cannot be used as a per-app rule." = "“%@”没有有效的 Bundle ID，无法用作按应用区分的配置项。";
+"Selected app" = "所选应用";
+"OK" = "好";
+
+/* Settings window */
+"SlowQuitApps Settings" = "SlowQuitApps 设置";
+"General" = "通用";
+"Apps" = "应用";
+"App" = "应用";
+"Delay before quitting on ⌘Q" = "按住 ⌘Q 的延迟时间";
+"sec" = "秒";
+"Range 0.1–10 seconds, default 1 second" = "范围 0.1 – 10 秒，默认 1 秒";
+"Show progress ring in the center of the screen while holding" = "按住时在屏幕中央显示进度圆环";
+"Launch at login" = "登录时自动启动";
+"Starts via the bundled login item helper; toggle it off and on again after moving the app" = "通过内嵌的登录项助手启动；移动应用位置后需要重新开关一次";
+"All changes take effect immediately; no restart required." = "所有修改立即生效，无需重启应用。";
+"Restore Defaults…" = "恢复默认设置…";
+"Restore default settings?" = "恢复默认设置？";
+"Delay, app list, interception mode, overlay and paused state will be restored to defaults. Launch at login is not affected." = "延迟时间、应用列表、拦截模式、覆盖层和暂停状态都会恢复默认。登录时自动启动不受影响。";
+"Restore Defaults" = "恢复默认";
+"Cancel" = "取消";
+
+/* Interception mode */
+"Interception Mode" = "拦截模式";
+"Delay all apps, except those in the list below" = "延迟所有应用，以下列表中的应用除外";
+"Delay only apps in the list below" = "仅延迟以下列表中的应用";
+"When the list is empty: the first mode delays all apps; the second mode delays none." = "列表为空时：第一种模式延迟所有应用；第二种模式不延迟任何应用。";
+
+/* App list */
+"Add Running Apps…" = "添加运行中的应用…";
+"Add Running Apps" = "添加运行中的应用";
+"Choose from Finder…" = "从访达选择…";
+"Remove Selected" = "移除所选";
+"You can also drag a .app directly into the list." = "也可以把 .app 直接拖到列表中。";
+"Search app name or Bundle ID" = "搜索应用名称或 Bundle ID";
+"Add" = "添加";
+"Choose an app to add to the list" = "选择要添加到列表中的应用程序";
+"%@ (not found)" = "%@（未找到）";
+
+/* Language switcher */
+"Language" = "语言";
+"System Default" = "跟随系统";
+"English" = "English";
+"Simplified Chinese" = "简体中文";
+"Choose the interface language. Changing the language requires restarting SlowQuitApps." = "选择界面语言。更改语言后需要重启 SlowQuitApps。";
+"Language changed" = "语言已更改";
+"The new language will take effect after SlowQuitApps restarts." = "新语言将在 SlowQuitApps 重启后生效。";
+"Relaunch Now" = "立即重启";

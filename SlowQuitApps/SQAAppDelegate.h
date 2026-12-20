@@ -1,7 +1,9 @@
 @import Cocoa;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface SQAAppDelegate : NSObject <NSApplicationDelegate>
 
-@property (assign) IBOutlet NSWindow *window;
-
 @end
+
+NS_ASSUME_NONNULL_END

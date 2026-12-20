@@ -1,5 +1,46 @@
 #import <Cocoa/Cocoa.h>
 
+@interface SQALauncherDelegate : NSObject <NSApplicationDelegate>
+@end
+
+@implementation SQALauncherDelegate
+
+- (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    BOOL alreadyRunning = NO;
+    for (NSRunningApplication *app in [[NSWorkspace sharedWorkspace] runningApplications]) {
+        if ([app.bundleIdentifier isEqualToString:@"com.dteoh.SlowQuitApps"]) {
+            alreadyRunning = YES;
+            break;
+        }
+    }
+    if (alreadyRunning) {
+        return;
+    }
+
+    // SlowQuitAppsLauncher.app lives at:
+    //   SlowQuitApps.app/Contents/Library/LoginItems/SlowQuitAppsLauncher.app
+    NSURL *path = NSBundle.mainBundle.bundleURL;
+    for (int i = 0; i < 4; i++) {
+        path = [path URLByDeletingLastPathComponent];
+    }
+
+    NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
+    configuration.activates = NO;
+    [[NSWorkspace sharedWorkspace] openApplicationAtURL:path
+                                          configuration:configuration
+                                      completionHandler:nil];
+}
+
+@end
+
 int main(int argc, const char * argv[]) {
-    return NSApplicationMain(argc, argv);
+    (void)argc;
+    (void)argv;
+    @autoreleasepool {
+        NSApplication *application = [NSApplication sharedApplication];
+        SQALauncherDelegate *delegate = [[SQALauncherDelegate alloc] init];
+        application.delegate = delegate;
+        [application run];
+    }
+    return 0;
 }

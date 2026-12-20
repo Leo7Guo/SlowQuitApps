@@ -1,9 +1,14 @@
 @import Foundation;
 
+NS_ASSUME_NONNULL_BEGIN
+
 @interface SQADialogs : NSObject
 
-- (void)askAboutAutoStart;
+- (BOOL)promptToOpenAccessibilitySettings;
 - (void)informHotkeyRegistrationFailure;
-- (void)informAccessibilityRequirement;
+- (void)informAutostartFailure;
+- (void)informMissingBundleIdentifierForApplicationName:(nullable NSString *)appName;
 
 @end
+
+NS_ASSUME_NONNULL_END
