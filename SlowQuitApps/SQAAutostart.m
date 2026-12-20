@@ -2,7 +2,7 @@
 @import ServiceManagement;
 #import "SQAAutostart.h"
 
-static NSString *const SQALauncherBundleIdentifier = @"com.dteoh.SlowQuitAppsLauncher";
+static NSString *const SQALauncherBundleIdentifier = @"com.leo7guo.SlowQuitAppsLauncher";
 
 @implementation SQAAutostart
 

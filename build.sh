@@ -94,23 +94,11 @@ done
 /usr/libexec/PlistBuddy -c 'Add :CFBundleLocalizations:0 string en' "$APP/Contents/Info.plist" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c 'Add :CFBundleLocalizations:1 string zh-Hans' "$APP/Contents/Info.plist" 2>/dev/null || true
 
-echo "==> Signing"
+echo "==> Signing (ad-hoc, matching upstream)"
 find "$APP" -name '*.dSYM' -type d -prune -exec rm -rf {} +
 xattr -cr "$APP" 2>/dev/null || true
-
-# Prefer a stable code-signing identity (e.g. a self-signed certificate named
-# "SlowQuitApps Dev") so that TCC grants such as Accessibility survive
-# rebuilds; ad-hoc signing changes on every build and invalidates them.
-SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/SlowQuitApps Dev/{print $2; exit}')"
-if [ -n "$SIGN_IDENTITY" ]; then
-    echo "==> Signing with identity: $SIGN_IDENTITY"
-    codesign --force --sign "$SIGN_IDENTITY" "$LAUNCHER"
-    codesign --force --sign "$SIGN_IDENTITY" "$APP"
-else
-    echo "==> No code-signing identity found, falling back to ad-hoc"
-    codesign --force --sign - "$LAUNCHER"
-    codesign --force --sign - "$APP"
-fi
+codesign --force --sign - "$LAUNCHER"
+codesign --force --sign - "$APP"
 
 echo "==> Verifying"
 codesign --verify --deep --strict "$APP"

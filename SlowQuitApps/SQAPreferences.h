@@ -25,6 +25,8 @@ extern const NSInteger SQADelayMaximumMilliseconds;
 + (BOOL)paused;
 + (void)setPaused:(BOOL)paused;
 
++ (void)migrateLegacyPreferences;
+
 + (BOOL)statusItemHidden;
 + (void)setStatusItemHidden:(BOOL)hidden;
 

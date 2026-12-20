@@ -8,7 +8,7 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     BOOL alreadyRunning = NO;
     for (NSRunningApplication *app in [[NSWorkspace sharedWorkspace] runningApplications]) {
-        if ([app.bundleIdentifier isEqualToString:@"com.dteoh.SlowQuitApps"]) {
+        if ([app.bundleIdentifier isEqualToString:@"com.leo7guo.SlowQuitApps"]) {
             alreadyRunning = YES;
             break;
         }

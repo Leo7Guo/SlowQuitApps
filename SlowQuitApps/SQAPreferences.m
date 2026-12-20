@@ -13,15 +13,19 @@ static NSString *const SQAStatusItemHiddenKey = @"statusItemHidden";
 static NSString *const SQADisableAutostartKey = @"disableAutostart";
 static NSString *const SQAAppleLanguagesKey = @"AppleLanguages";
 
+// Settings live in this dedicated domain so they survive Bundle ID changes.
+static NSString *const SQAStoreSuiteName = @"com.leo7guo.SlowQuitApps";
+// Domain used before the fork adopted its own Bundle ID.
+static NSString *const SQALegacySuiteName = @"com.dteoh.SlowQuitApps";
+static NSString *const SQALegacyMigrationKey = @"legacyPreferencesMigrated";
+
 @implementation SQAPreferences
 
 + (NSUserDefaults *)defaults {
     static NSUserDefaults *defaults;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        // Settings are stored in the original domain so existing
-        // configurations and `defaults read` keep working.
-        NSUserDefaults *store = [[NSUserDefaults alloc] initWithSuiteName:@"com.dteoh.SlowQuitApps"];
+        NSUserDefaults *store = [[NSUserDefaults alloc] initWithSuiteName:SQAStoreSuiteName];
         if (!store) {
             store = [NSUserDefaults standardUserDefaults];
         }
@@ -37,6 +41,26 @@ static NSString *const SQAAppleLanguagesKey = @"AppleLanguages";
         defaults = store;
     });
     return defaults;
+}
+
++ (void)migrateLegacyPreferences {
+    NSUserDefaults *store = [self defaults];
+    if ([store boolForKey:SQALegacyMigrationKey]) {
+        return;
+    }
+    NSUserDefaults *legacy = [[NSUserDefaults alloc] initWithSuiteName:SQALegacySuiteName];
+    for (NSString *key in @[SQADelayKey, SQAWhitelistKey, SQAInvertListKey,
+                            SQADisplayOverlayKey, SQAPausedKey,
+                            SQAStatusItemHiddenKey, SQADisableAutostartKey,
+                            SQAAppleLanguagesKey]) {
+        id value = [legacy objectForKey:key];
+        if (value != nil) {
+            [store setObject:value forKey:key];
+        }
+    }
+    // Launch-at-login is registered under the old launcher identifier and
+    // cannot be carried over; the user re-toggles it once in Settings.
+    [store setBool:YES forKey:SQALegacyMigrationKey];
 }
 
 + (NSInteger)clampedDelay:(NSInteger)delay {

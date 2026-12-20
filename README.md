@@ -41,13 +41,14 @@ open build/SlowQuitApps.app
 ```
 
 `build.sh` generates the app icon, compiles both architectures with `xcrun clang`,
-embeds the login-item helper (`SlowQuitAppsLauncher.app`), and verifies the signature
-and architectures. When a code-signing identity named **SlowQuitApps Dev** exists in
-your keychain it is used instead of ad-hoc signing, so TCC grants such as Accessibility
-survive rebuilds (create one via Keychain Access → Certificate Assistant → Create
-Certificate, kind *Code Signing*). The result is a signed universal app at
+embeds the login-item helper (`SlowQuitAppsLauncher.app`), ad-hoc signs the bundle, and
+verifies the signature and architectures. The result is a universal app at
 `build/SlowQuitApps.app`. Move it to `/Applications` if you plan to use *Launch at
 login* (the helper prefers a stable location).
+
+> **Note:** because the build is ad-hoc signed, every rebuild invalidates the
+> Accessibility grant — re-grant SlowQuitApps after upgrading or rebuilding, same as
+> upstream releases.
 
 ### Grant Accessibility permission
 
